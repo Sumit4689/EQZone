@@ -1,15 +1,14 @@
-# EQZone - IEM Equalizer Platform
+# EQZone
 
-A community-driven web platform for sharing, discovering, and managing IEM (In-Ear Monitor) equalizer presets. Built with Node.js, Express, and MongoDB.
+[Browse presets](https://eqzone.onrender.com/EQZone) · [Upload handling](controllers/myFilesController.js) · [Comments and reactions](controllers/presetController.js)
 
-## 🎵 About
+EQZone helps listeners find and share equalizer settings for their in-ear monitors (IEMs). Search for a model such as **FiiO JD1**, read the tuning notes and download the preset. The first visit may take a moment while the server starts.
 
-EQZone is a platform where audio enthusiasts can:
-- **Share and discover** IEM EQ presets
-- **Download presets** for their favorite IEMs
-- **Upload custom EQ settings** to share with the community
-- **Interact with other users** through comments and likes
-- **Manage their preset collections** with favorites and personal uploads
+## How sharing works
+
+- **Upload a preset.** The Express app accepts a plain-text preset through Multer and stores the file data, earphone brand and model in MongoDB.
+- **Discover a tuning.** The [catalogue](views/index.ejs) uses EJS to display presets and lets listeners search, sort and download files.
+- **Compare impressions.** Listeners can comment on a preset, react to comments and save presets they like. Selecting the same reaction twice removes it.
 
 ## 🚀 Features
 
@@ -119,7 +118,7 @@ EQZone/
 │   ├── presetController.js      # Preset details and interactions
 │   ├── profilePageController.js # User profile management
 │   └── registerController.js    # User registration
-├── middleware/
+├── middelware/
 │   ├── adminAuth.js            # Admin authorization
 │   └── Authorizations.js       # JWT token verification
 ├── models/
@@ -147,13 +146,13 @@ EQZone/
 ### Authentication
 - `POST /register` - User registration
 - `POST /login` - User login
-- `GET /logout` - User logout
+- `POST /logout` - User logout
 
 ### Main Application
 - `GET /EQZone` - Home page with preset listing
-- `GET /EQZone/presetDetails/:id` - Preset details page
-- `POST /EQZone/like/:presetId` - Like/unlike preset
-- `GET /EQZone/download/:fileId` - Download preset file
+- `GET /User/preset/:fileId` - Preset details page
+- `POST /User/api/presets/:presetId/like` - Like/unlike preset
+- `GET /EQZone/api/files/:fileId/download` - Download preset file
 
 ### User Dashboard
 - `GET /User/profilePage` - User profile
@@ -166,43 +165,16 @@ EQZone/
 ### Admin Panel
 - `GET /Admin/dashboard` - Admin dashboard
 - `GET /Admin/AllPresets` - Manage all presets
-- `GET /Admin/uploadPage` - Admin upload page
-- `POST /Admin/uploadPreset` - Admin upload preset
-- `DELETE /Admin/deleteUser/:userId` - Delete user
-- `DELETE /Admin/deletePreset/:presetId` - Delete any preset
+- `GET /Admin/uploadFile` - Admin upload page
+- `POST /Admin/uploadFile` - Admin upload preset
+- `DELETE /Admin/user/:userId` - Delete user
+- `DELETE /Admin/preset/:presetId` - Delete any preset
 
-## 💾 Database Schema
+## Data model
 
-### User Model
-```javascript
-{
-  name: String,
-  username: String (unique),
-  email: String (unique),
-  password: String (hashed),
-  isAdmin: Boolean,
-  likedPresets: [ObjectId],
-  timestamps: true
-}
-```
-
-### File/Preset Model
-```javascript
-{
-  title: String,
-  description: String,
-  brand: String,
-  model: String,
-  fileData: Buffer,
-  fileType: String,
-  uploadedBy: String,
-  downloadCount: Number,
-  likeCount: Number,
-  comments: [ObjectId],
-  likes: [ObjectId],
-  createdAt: Date
-}
-```
+- [Users](models/userModel.js) represent accounts and profile information.
+- [Presets](models/fileModel.js) store the uploaded file with its earphone brand, model and uploader.
+- [Comments](models/commentModel.js) connect discussion and reactions to a preset.
 
 ## 🔒 Security Features
 
